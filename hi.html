@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Advanced To-Do</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+
+/* Page */
+body{
+font-family: Arial;
+background: linear-gradient(to right, #74ebd5, #ACB6E5);
+text-align: center;
+}
+
+/* Container */
+.container{
+width: 350px;
+margin: 50px auto;
+background: white;
+padding: 20px;
+border-radius: 10px;
+box-shadow: 0 0 15px gray;
+}
+
+/* Input */
+#task{
+width: 65%;
+padding: 8px;
+border-radius: 5px;
+border:1px solid gray;
+}
+
+/* Buttons */
+button{
+padding: 8px 10px;
+margin-left: 5px;
+border: none;
+border-radius: 5px;
+cursor: pointer;
+color: white;
+}
+
+#addBtn{
+background: green;
+}
+
+.edit{
+background: orange;
+}
+
+.delete{
+background: red;
+}
+
+/* Hover */
+button:hover{
+opacity: 0.8;
+}
+
+/* List */
+li{
+list-style: none;
+margin: 10px 0;
+padding: 10px;
+background: #f1f1f1;
+border-radius: 5px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+transition: 0.3s;
+}
+
+/* Hover effect */
+li:hover{
+transform: scale(1.02);
+}
+
+/* Done */
+.done{
+text-decoration: line-through;
+color: gray;
+}
+
+/* Counter */
+#count{
+margin-top:10px;
+font-weight: bold;
+}
+
+</style>
+
+<script>
+$(document).ready(function(){
+
+function updateCount(){
+$("#count").text("Total Tasks: " + $("li").length);
+}
+
+// Add task
+$("#addBtn").click(function(){
+
+var text = $("#task").val();
+
+if(text == ""){
+alert("Enter task");
+return;
+}
+
+var li = $("<li></li>");
+var span = $("<span></span>").text(text);
+
+// Buttons
+var edit = $("<button class='edit'>Edit</button>");
+var del = $("<button class='delete'>Delete</button>");
+
+li.append(span).append(edit).append(del);
+
+// Add animation
+li.hide().appendTo("#list").fadeIn();
+
+// Mark complete
+span.click(function(){
+$(this).toggleClass("done");
+});
+
+// Delete
+del.click(function(e){
+e.stopPropagation();
+$(this).parent().fadeOut(function(){
+$(this).remove();
+updateCount();
+});
+});
+
+// Edit
+edit.click(function(e){
+e.stopPropagation();
+var newText = prompt("Edit task:", span.text());
+if(newText != ""){
+span.text(newText);
+}
+});
+
+updateCount();
+$("#task").val("");
+
+});
+
+});
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Advanced To-Do</h2>
+
+<input type="text" id="task">
+<button id="addBtn">Add</button>
+
+<ul id="list"></ul>
+
+<p id="count">Total Tasks: 0</p>
+
+</div>
+
+</body>
+</html>

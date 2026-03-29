@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pro To-Do App</title>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+
+body{
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(to right, #667eea, #764ba2);
+text-align:center;
+transition:0.3s;
+}
+
+/* Dark mode */
+body.dark{
+background:#121212;
+color:white;
+}
+
+/* Container */
+.container{
+width:420px;
+margin:50px auto;
+background:white;
+padding:25px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+transition:0.3s;
+}
+
+body.dark .container{
+background:#1e1e1e;
+}
+
+/* Inputs */
+input, select{
+padding:10px;
+margin:5px;
+border-radius:8px;
+border:1px solid #ccc;
+outline:none;
+transition:0.2s;
+}
+
+input:focus{
+border-color:#667eea;
+}
+
+/* Buttons */
+button{
+padding:8px 12px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+color:white;
+font-weight:bold;
+transition:0.2s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+/* Button colors */
+#addBtn{ background:#28a745; }
+.delete{ background:#dc3545; }
+.edit{ background:#fd7e14; }
+.clear{ background:#000; }
+.toggle{ background:#6f42c1; }
+
+/* Task list */
+li{
+list-style:none;
+margin:12px 0;
+padding:12px;
+background:#f8f9fa;
+border-radius:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+transition:0.3s;
+}
+
+li:hover{
+transform:scale(1.02);
+}
+
+/* DARK MODE TASK FIX */
+body.dark li{
+background:#2a2a2a;
+}
+
+/* Task text */
+li span{
+color:#333;
+font-weight:500;
+}
+
+/* 🔥 Dark mode text fix */
+body.dark li span{
+color:#f1f1f1;
+}
+
+/* Completed */
+.done{
+text-decoration:line-through;
+color:gray !important;
+}
+
+/* Priority */
+.high{ border-left:5px solid red; }
+.medium{ border-left:5px solid orange; }
+.low{ border-left:5px solid green; }
+
+/* Timestamp */
+small{
+font-size:11px;
+opacity:0.7;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🚀 Pro To-Do App</h2>
+
+<input type="text" id="task" placeholder="Enter task">
+<select id="priority">
+<option value="low">Low</option>
+<option value="medium">Medium</option>
+<option value="high">High</option>
+</select>
+
+<button id="addBtn">Add</button>
+<button class="toggle">Dark Mode</button>
+
+<br>
+
+<input type="text" id="search" placeholder="Search...">
+
+<br>
+
+<select id="filter">
+<option value="all">All</option>
+<option value="done">Completed</option>
+<option value="pending">Pending</option>
+</select>
+
+<ul id="list"></ul>
+
+<p id="count"></p>
+
+<button class="clear">Clear All</button>
+
+</div>
+
+<script>
+
+$(document).ready(function(){
+
+loadTasks();
+
+function saveTasks(){
+localStorage.setItem("tasks", $("#list").html());
+}
+
+function loadTasks(){
+let data = localStorage.getItem("tasks");
+if(data){
+$("#list").html(data);
+}
+updateCount();
+}
+
+function updateCount(){
+let total = $("li").length;
+let done = $(".done").length;
+$("#count").text(`Total: ${total} | Done: ${done} | Pending: ${total-done}`);
+}
+
+// Add Task
+$("#addBtn").click(function(){
+
+let text = $("#task").val();
+let priority = $("#priority").val();
+
+if(text==""){
+alert("Enter task");
+return;
+}
+
+let time = new Date().toLocaleString();
+
+let li = $(`
+<li class="${priority}">
+<input type="checkbox">
+<span>${text} <br><small>${time}</small></span>
+<div>
+<button class="edit">Edit</button>
+<button class="delete">Delete</button>
+</div>
+</li>
+`);
+
+$("#list").append(li);
+
+$("#task").val("");
+
+saveTasks();
+updateCount();
+});
+
+// Checkbox complete
+$(document).on("change","input[type='checkbox']",function(){
+$(this).siblings("span").toggleClass("done");
+saveTasks();
+updateCount();
+});
+
+// Delete
+$(document).on("click",".delete",function(){
+$(this).closest("li").fadeOut(200,function(){
+$(this).remove();
+saveTasks();
+updateCount();
+});
+});
+
+// Edit
+$(document).on("click",".edit",function(){
+let span = $(this).closest("li").find("span");
+let newText = prompt("Edit task:", span.text());
+if(newText){
+span.html(newText);
+saveTasks();
+}
+});
+
+// Search
+$("#search").on("keyup",function(){
+let val = $(this).val().toLowerCase();
+$("li").filter(function(){
+$(this).toggle($(this).text().toLowerCase().indexOf(val) > -1);
+});
+});
+
+// Filter
+$("#filter").change(function(){
+let val = $(this).val();
+
+$("li").show();
+
+if(val=="done"){
+$("li").has("span:not(.done)").hide();
+}
+else if(val=="pending"){
+$("li").has("span.done").hide();
+}
+});
+
+// Clear all
+$(".clear").click(function(){
+if(confirm("Delete all tasks?")){
+$("#list").empty();
+saveTasks();
+updateCount();
+}
+});
+
+// 🌙 Dark mode toggle (smooth)
+$(".toggle").click(function(){
+$("body").toggleClass("dark");
+});
+
+});
+
+</script>
+
+</body>
+</html>
